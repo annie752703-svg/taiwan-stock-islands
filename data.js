@@ -250,6 +250,12 @@ try {
       [0, 2], [2, 0], [2, 1], [-2, 1], [-2, 2], [1, 2], [-2, 0], [2, -2], [0, -2], [-1, -1], [3, -1], [3, 0]
     ];
     const palette = ['#c85a32', '#3b7ea1', '#2f8f83', '#8c62aa', '#4c8e67', '#b57c3c', '#2d8c9e', '#c94c6d'];
+    const catMap = {
+      momentum: '動能因子',
+      defensive: '低波與品質',
+      value: '價值與規模',
+      timing: '擇時與產業'
+    };
     for (const raw of customList) {
       const p = (raw && raw.paper) ? raw.paper : raw;
       if (!p || (!p.id && !p.title)) continue;
@@ -264,7 +270,7 @@ try {
         name: p.title || pid,
         subtitle: (p.fullTitle || p.title || '').toUpperCase().slice(0, 36),
         district: `自訂論文・${p.tag || '量化因子'}`,
-        category: '動能因子',
+        category: (raw && catMap[raw.category]) || '動能因子',
         q: coord[0],
         r: coord[1],
         accentColor: palette[ISLANDS.length % palette.length],

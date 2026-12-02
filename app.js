@@ -359,8 +359,18 @@ function selectIsland(id) {
   document.getElementById('detail-title').textContent = isl.name;
   document.getElementById('detail-subtitle').textContent = isl.subtitle;
   document.getElementById('detail-summary').textContent = isl.summary;
-  detailTransitEl.textContent = `🚇 交通動線：${isl.transit}`;
+  detailTransitEl.textContent = `📖 點擊切換至本篇回測：#paper=${isl.id}`;
   detailTransitEl.style.display = 'block';
+  detailTransitEl.style.cursor = 'pointer';
+  detailTransitEl.onclick = () => {
+    const targetUrl = `https://annie752703-svg.github.io/taiwan-stock-strategy/#paper=${isl.id}`;
+    if (window.parent && window.parent !== window) {
+      window.parent.location.hash = `#paper=${isl.id}`;
+      window.parent.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.open(targetUrl, '_blank', 'noopener');
+    }
+  };
   document.getElementById('detail-items-label').textContent = '必訪樓層與地標亮點';
   document.getElementById('detail-links-label').textContent = '串聯逛街與交通動線';
 
