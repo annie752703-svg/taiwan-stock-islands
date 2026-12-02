@@ -251,7 +251,8 @@ try {
     ];
     const palette = ['#c85a32', '#3b7ea1', '#2f8f83', '#8c62aa', '#4c8e67', '#b57c3c', '#2d8c9e', '#c94c6d'];
     for (const raw of customList) {
-      const p = raw.paper || raw;
+      const p = (raw && raw.paper) ? raw.paper : raw;
+      if (!p || (!p.id && !p.title)) continue;
       const pid = p.id || `custom_${p.title}`;
       if (existingIds.has(pid)) continue;
       existingIds.add(pid);
