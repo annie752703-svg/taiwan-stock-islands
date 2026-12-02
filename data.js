@@ -194,6 +194,51 @@ export const ISLANDS = [
   }
 ];
 
+// Auto-sync new papers from taiwan-stock-strategy/index.html on page refresh
+try {
+  const res = await fetch('https://annie752703-svg.github.io/taiwan-stock-strategy/index.html', { cache: 'no-store' });
+  if (res.ok) {
+    const html = await res.text();
+    const existingIds = new Set(ISLANDS.map((i) => i.id));
+    const occupied = new Set(ISLANDS.map((i) => `${i.q},${i.r}`));
+    const spiralCoords = [
+      [0, 2], [2, 0], [2, 1], [-2, 1], [-2, 2], [1, 2], [-2, 0], [2, -2], [0, -2], [-1, -1], [3, -1], [3, 0]
+    ];
+    const palette = ['#c85a32', '#3b7ea1', '#2f8f83', '#8c62aa', '#4c8e67', '#b57c3c', '#2d8c9e', '#c94c6d'];
+    const paperRegex = /id:\s*["']([^"']+)["'][\s\S]*?title:\s*["']([^"']+)["'][\s\S]*?fullTitle:\s*["']([^"']+)["'][\s\S]*?tag:\s*["']([^"']+)["'][\s\S]*?note:\s*["']([^"']+)["']/g;
+    let match;
+    while ((match = paperRegex.exec(html)) !== null) {
+      const [, id, title, fullTitle, tag, note] = match;
+      if (existingIds.has(id)) continue;
+      existingIds.add(id);
+      const coord = spiralCoords.find(([q, r]) => !occupied.has(`${q},${r}`)) || [ISLANDS.length % 4 - 1, Math.floor(ISLANDS.length / 4) + 1];
+      occupied.add(`${coord[0]},${coord[1]}`);
+      const num = String(ISLANDS.length + 1).padStart(2, '0');
+      const color = palette[ISLANDS.length % palette.length];
+      ISLANDS.push({
+        id,
+        num,
+        name: title,
+        subtitle: fullTitle.toUpperCase().slice(0, 36),
+        district: `自動同步・${tag}`,
+        category: '動能因子',
+        q: coord[0],
+        r: coord[1],
+        accentColor: color,
+        deckColor: '#efe6d5',
+        transit: `對應策略網站：taiwan-stock-strategy/#paper=${id}`,
+        summary: note,
+        items: [
+          { title: fullTitle, tag, desc: note },
+          { title: '自動同步文獻', tag: '即時更新', desc: '從 taiwan-stock-strategy 自動抓取之最新研究文獻。' }
+        ]
+      });
+    }
+  }
+} catch (_) {
+  // Offline or CORS fallback: use built-in ISLANDS
+}
+
 export const FLOWS = [
   {
     id: 'F1',
