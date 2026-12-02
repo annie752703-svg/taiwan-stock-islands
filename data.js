@@ -250,7 +250,8 @@ try {
       [0, 2], [2, 0], [2, 1], [-2, 1], [-2, 2], [1, 2], [-2, 0], [2, -2], [0, -2], [-1, -1], [3, -1], [3, 0]
     ];
     const palette = ['#c85a32', '#3b7ea1', '#2f8f83', '#8c62aa', '#4c8e67', '#b57c3c', '#2d8c9e', '#c94c6d'];
-    for (const p of customList) {
+    for (const raw of customList) {
+      const p = raw.paper || raw;
       const pid = p.id || `custom_${p.title}`;
       if (existingIds.has(pid)) continue;
       existingIds.add(pid);
