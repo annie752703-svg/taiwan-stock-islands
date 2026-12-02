@@ -239,6 +239,46 @@ try {
   // Offline or CORS fallback: use built-in ISLANDS
 }
 
+// Also sync custom papers added via UI (stored in same-origin localStorage)
+try {
+  const customRaw = localStorage.getItem('paperalpha_custom_papers_v1');
+  if (customRaw) {
+    const customList = JSON.parse(customRaw);
+    const existingIds = new Set(ISLANDS.map((i) => i.id));
+    const occupied = new Set(ISLANDS.map((i) => `${i.q},${i.r}`));
+    const spiralCoords = [
+      [0, 2], [2, 0], [2, 1], [-2, 1], [-2, 2], [1, 2], [-2, 0], [2, -2], [0, -2], [-1, -1], [3, -1], [3, 0]
+    ];
+    const palette = ['#c85a32', '#3b7ea1', '#2f8f83', '#8c62aa', '#4c8e67', '#b57c3c', '#2d8c9e', '#c94c6d'];
+    for (const p of customList) {
+      const pid = p.id || `custom_${p.title}`;
+      if (existingIds.has(pid)) continue;
+      existingIds.add(pid);
+      const coord = spiralCoords.find(([q, r]) => !occupied.has(`${q},${r}`)) || [ISLANDS.length % 4 - 1, Math.floor(ISLANDS.length / 4) + 1];
+      occupied.add(`${coord[0]},${coord[1]}`);
+      ISLANDS.push({
+        id: pid,
+        num: String(ISLANDS.length + 1).padStart(2, '0'),
+        name: p.title || pid,
+        subtitle: (p.fullTitle || p.title || '').toUpperCase().slice(0, 36),
+        district: `自訂論文・${p.tag || '量化因子'}`,
+        category: '動能因子',
+        q: coord[0],
+        r: coord[1],
+        accentColor: palette[ISLANDS.length % palette.length],
+        deckColor: '#efe6d5',
+        transit: `對應策略網站：taiwan-stock-strategy/#paper=${pid}`,
+        summary: p.note || p.actionDesc || '使用者自訂新增之量化研究文獻。',
+        items: [
+          { title: p.fullTitle || p.title || '自訂文獻', tag: p.tag || '自訂', desc: p.note || '由網站介面新增之研究策略。' }
+        ]
+      });
+    }
+  }
+} catch (_) {
+  // Ignore localStorage parse errors
+}
+
 export const FLOWS = [
   {
     id: 'F1',
