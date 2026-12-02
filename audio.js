@@ -131,6 +131,21 @@ export function createAudioController() {
       await speechAudio.play();
     } catch (err) {
       if (err && err.name === 'AbortError') return;
+      // Fallback to browser Web Speech API (works on GitHub Pages without backend)
+      if ('speechSynthesis' in window && text) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-TW';
+          utter.rate = 1.05;
+          utter.onstart = () => emitState('playing');
+          utter.onend = () => emitState('idle');
+          utter.onerror = () => emitState('error');
+          emitState('playing');
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (_) {}
+      }
       console.warn('TTS playback error:', err);
       emitState('error');
     } finally {
