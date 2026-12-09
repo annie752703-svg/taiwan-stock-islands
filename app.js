@@ -106,6 +106,21 @@ const world = createWorld(scene, env, renderer, {
         lbl.obj.position.y = Math.max(1.55, maxY + 0.36);
       }
     }
+    // Tint 3D island/building meshes by domain category color
+    const islandCatMap = new Map(ISLANDS.map((isl) => [isl.id, CATEGORY_COLORS[isl.category]]));
+    if (world && Array.isArray(world.islandMeshes)) {
+      world.islandMeshes.forEach((mesh) => {
+        const hex = islandCatMap.get(mesh.userData && mesh.userData.islandId);
+        if (!hex || !mesh.material) return;
+        const targetColor = new THREE.Color(hex);
+        const tintMat = (m) => {
+          const cloned = m.clone();
+          if (cloned.color) cloned.color.lerp(targetColor, 0.52);
+          return cloned;
+        };
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(tintMat) : tintMat(mesh.material);
+      });
+    }
     loadingOverlayEl.classList.add('hidden');
   },
   onError() {
@@ -156,12 +171,19 @@ const btnPause = document.getElementById('btn-pause');
 const btnBgm = document.getElementById('btn-bgm');
 const btnVoice = document.getElementById('btn-voice');
 const btnSpeakNow = document.getElementById('btn-speak-now');
+const btnPauseVoice = document.getElementById('btn-pause-voice');
 const voiceStatusText = document.getElementById('voice-status-text');
 
 function updateVoiceUI(state) {
   if (!btnSpeakNow || !voiceStatusText) return;
   const active = state === 'playing' || state === 'loading';
   btnSpeakNow.classList.toggle('playing', active);
+  if (btnPauseVoice) {
+    btnPauseVoice.style.display = state === 'playing' ? '' : 'none';
+    if (state === 'playing' && (!window.speechSynthesis || !window.speechSynthesis.paused)) {
+      btnPauseVoice.textContent = '⏸ 暫停朗誦';
+    }
+  }
   if (state === 'loading') {
     btnSpeakNow.textContent = '⏳ 生成語音中…';
     voiceStatusText.textContent = 'Gemini 3.8 TTS 導覽準備中';
@@ -560,11 +582,29 @@ btnSpeakNow.addEventListener('click', () => {
   if (!currentNarration) return;
   const st = audio.getSpeechState();
   if (st === 'playing' || st === 'loading') {
+    if (window.speechSynthesis && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
     audio.stopSpeech();
   } else {
     audio.speak(currentNarration.id, currentNarration.text, updateVoiceUI);
   }
 });
+
+if (btnPauseVoice) {
+  btnPauseVoice.addEventListener('click', () => {
+    if (!window.speechSynthesis) return;
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      btnPauseVoice.textContent = '⏸ 暫停朗誦';
+      if (voiceStatusText) voiceStatusText.textContent = '正在語音導覽介紹中';
+    } else {
+      window.speechSynthesis.pause();
+      btnPauseVoice.textContent = '▶ 繼續朗誦';
+      if (voiceStatusText) voiceStatusText.textContent = '已暫停朗誦';
+    }
+  });
+}
 document.getElementById('btn-close-log').addEventListener('click', () => setLogVisibility(false));
 document.getElementById('btn-close-detail').addEventListener('click', closeDetailDrawer);
 document.getElementById('btn-overview').addEventListener('click', resetOverview);
@@ -591,6 +631,7 @@ function updateIslandLabelVisibility() {
     const lbl = labelObjects.get(island.id);
     if (lbl) {
       const visible = activeCategory === 'all' || island.category === activeCategory;
+      lbl.obj.visible = visible;
       lbl.btn.style.display = visible ? '' : 'none';
     }
   });
