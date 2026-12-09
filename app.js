@@ -69,12 +69,22 @@ resize();
 camera.position.copy(getOverviewPos());
 
 // Floating CSS2D Mall Labels (heights dynamically adjusted on GLB load)
+const CATEGORY_COLORS = {
+  '動能因子': '#D96B27',
+  '低波與品質': '#2E8B57',
+  '價值與規模': '#B8860B',
+  '擇時與產業': '#0284C7'
+};
+
 const labelObjects = new Map();
 ISLANDS.forEach((island) => {
+  const catColor = CATEGORY_COLORS[island.category] || '#9E6D43';
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'island-label';
-  btn.innerHTML = `<span class="island-label-num">${island.num}</span><span>${island.name}</span>`;
+  btn.style.borderColor = catColor;
+  btn.style.borderWidth = '1.5px';
+  btn.innerHTML = `<span class="island-label-num" style="background:${catColor};color:#fff;">${island.num}</span><span>${island.name}</span>`;
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     selectIsland(island.id);
@@ -576,12 +586,23 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
   });
 });
 
+function updateIslandLabelVisibility() {
+  ISLANDS.forEach((island) => {
+    const lbl = labelObjects.get(island.id);
+    if (lbl) {
+      const visible = activeCategory === 'all' || island.category === activeCategory;
+      lbl.btn.style.display = visible ? '' : 'none';
+    }
+  });
+}
+
 document.querySelectorAll('.cat-pill').forEach((btn) => {
   btn.addEventListener('click', () => {
     activeCategory = btn.dataset.cat;
     document.querySelectorAll('.cat-pill').forEach((b) => {
       b.classList.toggle('active', b.dataset.cat === activeCategory);
     });
+    updateIslandLabelVisibility();
     setActiveTab('islands');
     renderSidebar();
   });
