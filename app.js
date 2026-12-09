@@ -582,11 +582,17 @@ btnSpeakNow.addEventListener('click', () => {
   if (!currentNarration) return;
   const st = audio.getSpeechState();
   if (st === 'playing' || st === 'loading') {
-    if (window.speechSynthesis && window.speechSynthesis.paused) {
+    if (window.speechSynthesis) {
       window.speechSynthesis.resume();
+      window.speechSynthesis.cancel();
     }
     audio.stopSpeech();
+    updateVoiceUI('idle');
   } else {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.cancel();
+    }
     audio.speak(currentNarration.id, currentNarration.text, updateVoiceUI);
   }
 });
