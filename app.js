@@ -438,11 +438,7 @@ function selectIsland(id) {
   renderSidebar();
 
   currentNarration = { id: `island_${isl.id}`, text: buildIslandNarration(isl) };
-  if (audio.isVoiceEnabled()) {
-    audio.speak(currentNarration.id, currentNarration.text, updateVoiceUI);
-  } else {
-    updateVoiceUI('idle');
-  }
+  updateVoiceUI('idle');
 }
 
 function selectFlow(flowId) {
@@ -500,11 +496,7 @@ function selectFlow(flowId) {
   renderSidebar();
 
   currentNarration = { id: `flow_${flow.id}`, text: buildFlowNarration(flow, fromIsl, toIsl) };
-  if (audio.isVoiceEnabled()) {
-    audio.speak(currentNarration.id, currentNarration.text, updateVoiceUI);
-  } else {
-    updateVoiceUI('idle');
-  }
+  updateVoiceUI('idle');
 }
 
 function resetOverview() {
