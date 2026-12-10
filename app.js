@@ -397,8 +397,11 @@ function selectIsland(id) {
   detailTransitEl.onclick = () => {
     const targetUrl = `https://annie752703-svg.github.io/taiwan-stock-strategy/#paper=${isl.id}`;
     if (window.parent && window.parent !== window) {
-      window.parent.location.hash = `#paper=${isl.id}`;
-      window.parent.scrollTo({ top: 0, behavior: 'smooth' });
+      try {
+        window.top.location.href = targetUrl;
+      } catch (e) {
+        window.open(targetUrl, '_blank', 'noopener');
+      }
     } else {
       window.open(targetUrl, '_blank', 'noopener');
     }
